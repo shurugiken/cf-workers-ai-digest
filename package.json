@@ -1,0 +1,16 @@
+{
+  "name": "cf-workers-ai-digest",
+  "version": "0.1.0",
+  "description": "A scheduled LLM digest on Cloudflare Workers: cron -> Workers AI -> outbound webhook, with a preview-before-post path.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+# Copy to `.dev.vars` for local `wrangler dev`. Never commit real values.
+# In production these are set with `wrangler secret put <NAME>` instead.
+
+PREVIEW_TOKEN="generate-a-long-random-string"
+WEBHOOK_URL="https://discord.com/api/webhooks/000000000/xxxxxxxx"
+
+# Optional: a URL returning JSON or text to summarize. Omit for a prompt-only digest.
+# DATA_SOURCE_URL="https://example.com/status.json"
+
+# Optional: override the system prompt, model, and title (also settable in wrangler.toml [vars]).
+# SYSTEM_PROMPT="You are a release-notes summarizer. Summarize the changelog below..."
+# MODEL="@cf/meta/llama-3.1-8b-instruct"
+# DIGEST_TITLE="Daily Digest"
