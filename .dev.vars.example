@@ -9,5 +9,5 @@ WEBHOOK_URL="https://discord.com/api/webhooks/000000000/xxxxxxxx"
 
 # Optional: override the system prompt, model, and title (also settable in wrangler.toml [vars]).
 # SYSTEM_PROMPT="You are a release-notes summarizer. Summarize the changelog below..."
-# MODEL="@cf/meta/llama-3.1-8b-instruct"
+# MODEL="@cf/meta/llama-4-scout-17b-16e-instruct"
 # DIGEST_TITLE="Daily Digest"

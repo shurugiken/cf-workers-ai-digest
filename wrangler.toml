@@ -11,7 +11,7 @@ enabled = true
 binding = "AI"
 
 [vars]
-MODEL = "@cf/meta/llama-3.1-8b-instruct"
+MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 DIGEST_TITLE = "Daily Digest"
 
 # Enable to post automatically on a schedule (here: 12:00 UTC daily).

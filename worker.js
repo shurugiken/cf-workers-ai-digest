@@ -9,15 +9,15 @@
  * Why Workers AI: env.AI.run() uses the account's Workers AI binding, so there
  * is no external LLM API key to manage — the model runs on Cloudflare.
  *
- * Routes (secret-gated with ?token=<PREVIEW_TOKEN>, constant-time compare):
+ * Send Authorization: Bearer <PREVIEW_TOKEN> to use the digest routes.
  *   GET /preview -> generate the digest and RETURN it as JSON. Does NOT post.
- *   GET /post    -> generate AND post once to the webhook.
+ *   POST /post   -> generate AND post once to the webhook.
  *   GET /health  -> liveness probe (no auth).
  * Cron (enable triggers.crons in wrangler.toml): generate + post on schedule.
  */
 
 // Default Workers AI model when env.MODEL is not set.
-const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const DEFAULT_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct";
 
 // Default instructions when env.SYSTEM_PROMPT is not set.
 const DEFAULT_SYSTEM_PROMPT =
@@ -46,15 +46,16 @@ function constantTimeEqual(a, b) {
 // Exported so the constant-time primitive can be unit-tested directly.
 export { constantTimeEqual };
 
-function json(body, status = 200) {
+function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8" },
+    headers: { "content-type": "application/json; charset=utf-8", ...headers },
   });
 }
 
 function authed(req, env) {
-  const token = new URL(req.url).searchParams.get("token") || "";
+  const match = /^Bearer +(\S+)$/i.exec(req.headers.get("Authorization") || "");
+  const token = match?.[1] || "";
   const want = env.PREVIEW_TOKEN || "";
   return want.length > 0 && constantTimeEqual(token, want);
 }
@@ -139,7 +140,16 @@ export default {
     if (pathname === "/health") return json({ ok: true, status: "healthy" });
 
     if (pathname === "/preview" || pathname === "/post") {
-      if (!authed(req, env)) return json({ ok: false, error: "unauthorized" }, 401);
+      if (pathname === "/post" && req.method !== "POST") {
+        return json({ ok: false, error: "Use POST for /post." }, 405, { Allow: "POST" });
+      }
+      if (!authed(req, env)) {
+        return json({
+          ok: false,
+          error: "unauthorized",
+          message: "Send Authorization: Bearer <PREVIEW_TOKEN>.",
+        }, 401);
+      }
       try {
         const { digest, payload } = await runDigest(env);
         if (pathname === "/post") {
@@ -153,7 +163,7 @@ export default {
     }
 
     return json(
-      { ok: false, error: "not_found", routes: ["/preview?token=", "/post?token=", "/health"] },
+      { ok: false, error: "not_found", routes: ["/preview", "/post", "/health"] },
       404,
     );
   },
